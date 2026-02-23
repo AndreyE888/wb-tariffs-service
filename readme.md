@@ -1,54 +1,53 @@
-# Шаблон для выполнения тестового задания
+# WB Tariffs Service
 
-## Описание
-Шаблон подготовлен для того, чтобы попробовать сократить трудоемкость выполнения тестового задания.
+Получает тарифы WB и сохраняет в Google таблицы.
 
-В шаблоне настоены контейнеры для `postgres` и приложения на `nodejs`.  
-Для взаимодействия с БД используется `knex.js`.  
-В контейнере `app` используется `build` для приложения на `ts`, но можно использовать и `js`.
-
-Шаблон не является обязательным!\
-Можно использовать как есть или изменять на свой вкус.
-
-Все настройки можно найти в файлах:
-- compose.yaml
-- dockerfile
-- package.json
-- tsconfig.json
-- src/config/env/env.ts
-- src/config/knex/knexfile.ts
-
-## Команды:
-
-Запуск базы данных:
+## Запуск
 ```bash
-docker compose up -d --build postgres
-```
-
-Для выполнения миграций и сидов не из контейнера:
-```bash
-npm run knex:dev migrate latest
-```
-
-```bash
-npm run knex:dev seed run
-```
-Также можно использовать и остальные команды (`migrate make <name>`,`migrate up`, `migrate down` и т.д.)
-
-Для запуска приложения в режиме разработки:
-```bash
-npm run dev
-```
-
-Запуск проверки самого приложения:
-```bash
-docker compose up -d --build app
-```
-
-Для финальной проверки рекомендую:
-```bash
-docker compose down --rmi local --volumes
 docker compose up --build
 ```
+Настройка
+Скопируйте example.env в .env
 
-PS: С наилучшими пожеланиями!
+Вставьте свои ключи:
+
+WB_API_KEY - токен от Wildberries (выдают на hh)
+
+GOOGLE_SHEETS_CREDENTIALS - json сервисного аккаунта Google
+
+GOOGLE_SHEET_IDS - ID таблиц через запятую
+
+Как работает
+Каждый час забирает данные из API WB (/api/v1/tariffs/box)
+
+Сохраняет в PostgreSQL (обновление за текущий день)
+
+Выгружает в Google Sheets (лист stocks_coefs)
+
+Данные сортируются по коэффициенту
+
+Проверка
+```bash
+docker logs app
+```
+В логах должно быть: ✅ Service started
+
+Команды
+```bash
+docker compose up -d postgres - только БД
+```
+```bash
+npm run knex:dev migrate latest - миграции
+```
+```bash
+docker compose down - остановить
+```
+
+Файлы
+.env - ваши ключи (не в git)
+
+example.env - пример для заполнения (в git)
+
+src/ - код приложения
+
+compose.yaml - настройки Docker
