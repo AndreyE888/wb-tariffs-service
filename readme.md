@@ -30,7 +30,7 @@ GOOGLE_SHEET_IDS - ID таблиц через запятую
 ```bash
 docker logs app
 ```
-В логах должно быть: ✅ Service started
+В логах должно быть: Service started
 
 Команды
 ```bash
